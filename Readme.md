@@ -6,7 +6,7 @@ A quantitative energy trading research project modeling fair value, intraday con
 
 In the NEM, **\$300/MWh Cap Contracts** act as strips of 30-minute call options settled against the regional spot price (`RRP`):
 
-\[\text{Cap Payout}_{t} = \max\!\left(0,\ \text{Spot}_{30\text{m}, t} - 300\right)\]
+\[\text{Cap Payout}_{t} = \max\left(0,\ \text{Spot}_{30\text{m}, t} - 300\right)\]
 
 Using all 18 real AEMO dispatch datasets across six consecutive Q1 summers (Jan–Mar 2021–2026; **541 trading days**) paired with historical inland South-East Queensland (Ipswich) temperature records, this study quantifies how solar duck-curve ramping, inland heatwaves, coal generator reliability, and utility-scale battery storage (BESS) drive Q1 Cap valuations:
 
@@ -30,7 +30,7 @@ Using all 18 real AEMO dispatch datasets across six consecutive Q1 summers (Jan�
 
 ### Intraday Cap Payout Concentration (The Queensland Duck Curve)
 
-![QLD Q1 Hourly Duck Curve Cap Payouts](outputs/q1_hourly_duck_curve_cap_payouts.png)
+![QLD Q1 Hourly Duck Curve Cap Payouts](q1_hourly_duck_curve_cap_payouts.png)
 
 ## 3. Regime-Conditioned Monte Carlo Valuation (10,000 Paths)
 
@@ -47,20 +47,17 @@ Priced via a two-regime empirical bootstrap simulation (10,000 simulated 90-day 
 | **Upside Tail (P90)** | \$32.96 | \$59.27 |
 | **Extreme Tail (P99)** | \$50.17 | \$87.35 |
 
-![QLD Q1 Cap Monte Carlo Distribution](outputs/q1_cap_monte_carlo_distribution.png)
+![QLD Q1 Cap Monte Carlo Distribution](q1_cap_monte_carlo_distribution.png)
 
 ## 4. Repository Structure & Methodology
 
 ```text
 qld-300-cap-pricing/
-├── 01_ingest_and_clean.py          # AEMO 30-min/5-min harmonizer, Open-Meteo Ipswich weather merge & Chart 1
-├── 03_monte_carlo_cap_pricer.py    # 10,000-path regime-conditioned Monte Carlo Cap pricer & Chart 2
-├── data/
-│   ├── raw/                        # Local AEMO PRICE_AND_DEMAND_202101..202603_QLD1.csv files (gitignored)
-│   └── qld_q1_daily_cap_data.parquet
-└── outputs/
-    ├── q1_hourly_duck_curve_cap_payouts.png
-    └── q1_cap_monte_carlo_distribution.png
+├── 01_ingest_and_clean.py                  # AEMO 30-min/5-min harmonizer, Open-Meteo Ipswich weather merge & Chart 1
+├── 03_monte_carlo_cap_pricer.py            # 10,000-path regime-conditioned Monte Carlo Cap pricer & Chart 2
+├── q1_hourly_duck_curve_cap_payouts.png    # Intraday evening solar ramp payout concentration chart
+├── q1_cap_monte_carlo_distribution.png     # 10,000-path Monte Carlo Q1 Cap valuation distribution chart
+└── README.md
 ```
 
 - **Pre- & Post-5MS Harmonization:** Handles AEMO's October 2021 transition from 30-minute native intervals (`202101–202103`) to 5-minute intervals (`202201–202603`), resampling interval-ending timestamps (`closed="right", label="right"`) into 30-minute ASX Cap settlement periods.
