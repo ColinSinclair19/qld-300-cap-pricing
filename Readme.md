@@ -8,7 +8,7 @@ A quantitative energy trading research project modeling fair value, intraday con
 
 In the NEM, **\$300/MWh Cap Contracts** act as strips of 30-minute call options settled against the regional spot price (RRP):
 
-\[\text{Cap Payout}_{t} = \max\left(0,\ \text{Spot}_{30\text{m}, t} - \$300\right)\]
+$$\text{Cap Payout}_{t} = \max\left(0,\ \text{Spot}_{30\text{m}, t} - 300\right)$$
 
 Using **all 18 real AEMO dispatch datasets across six consecutive Q1 summers (Jan–Mar 2021–2026; 541 trading days)** paired with historical inland South-East Queensland (Ipswich) temperature records, this study quantifies how **solar duck-curve ramping**, **inland heatwaves**, **coal generator reliability**, and **utility-scale battery storage (BESS)** drive Q1 Cap valuations:
 
