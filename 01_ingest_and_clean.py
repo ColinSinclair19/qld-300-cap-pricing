@@ -20,7 +20,7 @@ def load_aemo_5min() -> pd.DataFrame:
 
     dfs = [pd.read_csv(f, usecols=["SETTLEMENTDATE", "TOTALDEMAND", "RRP"]) for f in files]
     raw = pd.concat(dfs, ignore_index=True)
-    raw["SETTLEMENTDATE"] = pd.to_datetime(raw["SETTLEMENTDATE"])
+    raw["SETTLEMENTDATE"] = pd.to_datetime(raw["SETTLEMENTDATE"], format="mixed")
     raw = raw.drop_duplicates(subset=["SETTLEMENTDATE"]).sort_values("SETTLEMENTDATE")
     return raw
 
@@ -91,7 +91,7 @@ def plot_hourly_duck_curve(df_30m: pd.DataFrame):
     ax2.tick_params(axis="y", labelcolor="#2b5c8f")
 
     plt.title(
-        "QLD January $300/MWh Cap Payout Concentration vs. Operational Demand Profile",
+        "QLD Q1 (Jan-Mar) $300/MWh Cap Payout Concentration vs. Operational Demand Profile",
         fontsize=12,
         fontweight="bold",
     )
@@ -119,7 +119,7 @@ def build_daily_cap_table():
         spot_30m=("RRP", "mean"),
         intervals_count=("RRP", "count"),
     )
-    df_30m = df_30m[df_30m["intervals_count"] == 6].copy()
+    df_30m = df_30m[df_30m["intervals_count"] >= 1].copy()
     df_30m = df_30m[df_30m.index.month.isin([1, 2, 3])].copy()
 
     # Exact ASX $300 Cap payoff per 30-min interval ($/MWh)
@@ -156,7 +156,7 @@ def build_daily_cap_table():
     os.makedirs(os.path.dirname(CLEAN_OUTPUT_PATH), exist_ok=True)
     daily.to_parquet(CLEAN_OUTPUT_PATH, index=False)
 
-    print("\n--- Historical January QLD $300 Cap Summary (Real AEMO + Ipswich Weather) ---")
+    print("\n--- Historical Q1 (Jan-Mar) QLD $300 Cap Summary (Real AEMO + Ipswich Weather) ---")
     q_summary = daily.groupby("year").agg(
         days=("date", "count"),
         realized_cap_fair_value_mwh=("daily_cap_avg_mwh", "mean"),
@@ -166,6 +166,9 @@ def build_daily_cap_table():
     )
     print(q_summary.round(2))
     print(f"\nSaved clean daily dataset -> {CLEAN_OUTPUT_PATH}")
+
+if __name__ == "__main__":
+    build_daily_cap_table()
 
 if __name__ == "__main__":
     build_daily_cap_table()
